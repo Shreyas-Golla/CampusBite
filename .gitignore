@@ -3,5 +3,6 @@ dist/
 .env
 .env.*
 !.env.example
+outputs/CampusBite_Test_Accounts.csv
 .DS_Store
 Thumbs.db
