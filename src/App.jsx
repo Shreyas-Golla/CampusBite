@@ -7,11 +7,11 @@ import CookDashboard from './components/CookDashboard.jsx'
 import AdminDashboard from './components/AdminDashboard.jsx'
 import LandingPage from './components/LandingPage.jsx'
 
-function Header({ cartCount, onCart, onAccount, onLanding, onOrders, collection, setCollection, wishlistCount, favoriteCount }) {
+function Header({ cartCount, onCart, onSignOut, onLanding, onOrders, collection, setCollection, wishlistCount, favoriteCount }) {
   return <header className="site-header"><div className="header-inner">
     <button className="brand brand-home-button" onClick={onLanding} aria-label="CampusBite homepage"><span className="brand-mark">b<span>·</span></span><span>campus<span className="brand-orange">bite</span><small>GOOD FOOD. GREAT CAMPUS DAYS.</small></span></button>
     <nav className="main-nav" aria-label="Student navigation"><button className="nav-active" onClick={() => { setCollection('all'); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Student Page</button><a href="#menu">Menu</a><button className={collection === 'wishlist' ? 'nav-selected' : ''} onClick={() => setCollection(collection === 'wishlist' ? 'all' : 'wishlist')}>Wishlist{wishlistCount > 0 && <small>{wishlistCount}</small>}</button><button className={collection === 'favorites' ? 'nav-selected' : ''} onClick={() => setCollection(collection === 'favorites' ? 'all' : 'favorites')}>Favourites{favoriteCount > 0 && <small>{favoriteCount}</small>}</button></nav>
-    <div className="header-actions"><button className="orders-link" onClick={onOrders}>◷ <span>My orders</span></button><button className="cart-button" onClick={onCart} aria-label={`Open basket, ${cartCount} items`}><span className="cart-icon">▱</span><span className="cart-label">My basket</span>{cartCount > 0 && <b className="cart-count">{cartCount}</b>}</button><button className="avatar" onClick={onAccount} aria-label="Student account">S</button></div>
+    <div className="header-actions"><button className="orders-link" onClick={onOrders}>◷ <span>My orders</span></button><button className="cart-button" onClick={onCart} aria-label={`Open basket, ${cartCount} items`}><span className="cart-icon">▱</span><span className="cart-label">My basket</span>{cartCount > 0 && <b className="cart-count">{cartCount}</b>}</button><span className="avatar" aria-label="Signed-in student">S</span><button className="student-signout" onClick={onSignOut}>Sign out</button></div>
   </div></header>
 }
 
@@ -43,6 +43,7 @@ function App() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const [showLogin, setShowLogin] = useState(false)
   const [showStudentPage, setShowStudentPage] = useState(false)
+  const [studentAuthenticated, setStudentAuthenticated] = useState(false)
   const [showCookDashboard, setShowCookDashboard] = useState(false)
   const [showAdminDashboard, setShowAdminDashboard] = useState(false)
   const [collection, setCollection] = useState('all')
@@ -95,14 +96,17 @@ function App() {
     setPendingCancel(null)
   }
   const showCollection = (value) => { setCollection(value); document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+  const enterStudentPage = () => { if (studentAuthenticated) setShowStudentPage(true); else setShowLogin(true) }
+  const studentSignIn = () => { setStudentAuthenticated(true); setShowLogin(false); setShowStudentPage(true) }
 
   if (showCookDashboard) return <CookDashboard onExit={() => { setShowCookDashboard(false); setShowLogin(true) }} />
   if (showAdminDashboard) return <AdminDashboard menu={menu} onMenuChange={setMenu} onExit={() => { setShowAdminDashboard(false); setShowLogin(true) }} />
-  if (showLogin) return <LoginPage onBack={() => setShowLogin(false)} onStudentDashboard={() => { setShowLogin(false); setShowStudentPage(true) }} onCookDashboard={() => { setShowLogin(false); setShowCookDashboard(true) }} onAdminDashboard={() => { setShowLogin(false); setShowAdminDashboard(true) }} />
-  if (!showStudentPage) return <LandingPage onSignIn={() => setShowLogin(true)} />
+  if (showLogin) return <LoginPage onBack={() => setShowLogin(false)} onStudentDashboard={studentSignIn} onCookDashboard={() => { setShowLogin(false); setShowCookDashboard(true) }} onAdminDashboard={() => { setShowLogin(false); setShowAdminDashboard(true) }} />
+  if (showStudentPage && !studentAuthenticated) return <LoginPage onBack={() => { setShowLogin(false); setShowStudentPage(false) }} onStudentDashboard={studentSignIn} onCookDashboard={() => { setShowLogin(false); setShowCookDashboard(true) }} onAdminDashboard={() => { setShowLogin(false); setShowAdminDashboard(true) }} />
+  if (!showStudentPage) return <LandingPage onStudentEntry={enterStudentPage} />
 
   return <>
-    <Header cartCount={cartCount} onCart={() => setCartOpen(true)} onAccount={() => setShowLogin(true)} onLanding={() => setShowStudentPage(false)} onOrders={() => setOrdersOpen(true)} collection={collection} setCollection={showCollection} wishlistCount={wishlist.length} favoriteCount={favorites.length} />
+    <Header cartCount={cartCount} onCart={() => setCartOpen(true)} onSignOut={() => { setStudentAuthenticated(false); setShowStudentPage(false); setOrdersOpen(false); setCartOpen(false) }} onLanding={() => setShowStudentPage(false)} onOrders={() => setOrdersOpen(true)} collection={collection} setCollection={showCollection} wishlistCount={wishlist.length} favoriteCount={favorites.length} />
     <main id="home">
       <section className="hero shell"><div className="hero-copy"><span className="hero-kicker"><i /> STUDENT PAGE · YOUR CAMPUS MENU</span><h1>Good food.<br/><span>Great campus days.</span></h1><p>Your campus favourites, just a few clicks away.<br className="desktop-break"/> Freshly made, always close by.</p>
         <form className="search-box" onSubmit={(e) => { e.preventDefault(); document.getElementById('menu').scrollIntoView({ behavior: 'smooth' }) }}><span className="search-icon">⌕</span><input aria-label="Search the menu" placeholder="Search dosa, biryani, burger..." value={query} onChange={(e) => setQuery(e.target.value)}/><button type="submit">Find food <span>→</span></button></form>
