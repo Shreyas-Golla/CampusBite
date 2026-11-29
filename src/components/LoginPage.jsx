@@ -40,7 +40,7 @@ export default function LoginPage({ onBack, onStudentDashboard, onCookDashboard,
           <button className="primary-button login-submit" type="submit">Sign in <span>→</span></button>
         </form>
         <p className="login-signup">New to CampusBite? <button type="button" onClick={() => alert('Account creation will be available when sign in is connected.')}>Create an account</button></p>
-        <p className="login-footnote">By continuing, you agree to CampusBite’s terms and privacy policy.</p>
+        <p className="login-footnote">Prototype sign-in · Email and password are required, but credentials are not yet verified by an authentication service.</p>
       </div>
     </section>
     <footer className="login-footer">© 2026 CampusBite <span>·</span> Good food. Great campus days.</footer>

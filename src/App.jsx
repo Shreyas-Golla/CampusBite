@@ -99,7 +99,7 @@ function App() {
   if (showCookDashboard) return <CookDashboard onExit={() => { setShowCookDashboard(false); setShowLogin(true) }} />
   if (showAdminDashboard) return <AdminDashboard menu={menu} onMenuChange={setMenu} onExit={() => { setShowAdminDashboard(false); setShowLogin(true) }} />
   if (showLogin) return <LoginPage onBack={() => setShowLogin(false)} onStudentDashboard={() => { setShowLogin(false); setShowStudentPage(true) }} onCookDashboard={() => { setShowLogin(false); setShowCookDashboard(true) }} onAdminDashboard={() => { setShowLogin(false); setShowAdminDashboard(true) }} />
-  if (!showStudentPage) return <LandingPage onStudentPage={() => setShowStudentPage(true)} onSignIn={() => setShowLogin(true)} />
+  if (!showStudentPage) return <LandingPage onSignIn={() => setShowLogin(true)} />
 
   return <>
     <Header cartCount={cartCount} onCart={() => setCartOpen(true)} onAccount={() => setShowLogin(true)} onLanding={() => setShowStudentPage(false)} onOrders={() => setOrdersOpen(true)} collection={collection} setCollection={showCollection} wishlistCount={wishlist.length} favoriteCount={favorites.length} />
